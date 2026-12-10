@@ -143,3 +143,39 @@ adb logcat -v threadtime AndroidRuntime:E art:E dex2oat:E linker:E ActivityManag
 Then launch the game once and save the complete `FATAL EXCEPTION`,
 `VerifyError`, `Verifier rejected class`, `NoSuchMethodError`, or
 `IncompatibleClassChangeError` section, including the first `Caused by` line.
+
+## Homologation result and B2
+
+Physical testing established that the original and A start normally, while B
+closes during startup. C was not tested because it contains B; D also closes,
+but is not evidence against Touchpad because it includes B. Work on pause and
+Touchpad is suspended.
+
+Instruction review of B found no static register overflow: `onTouch` uses a
+23-register frame; its long timestamp remains a valid consecutive pair, and
+the added helper has a 10-register frame with its wide parameter in the final
+two parameter registers. The short-form invoke carries receiver, input object
+and both words of the long (four registers total). The helper's branches reach
+only initialized values, and it remains inside the original input monitor.
+Static tools cannot prove ART acceptance.
+
+The one avoidable ABI change in B was a new **public virtual** method invoked
+with `invoke-virtual`. B2 makes the exact same helper private and invokes it
+with `invoke-direct`, matching a same-class helper call and avoiding any virtual
+dispatch/vtable change. It includes no `onPause` or Touchpad modification.
+
+| Variant | Bytes | SHA-256 | Difference from B |
+| --- | ---: | --- | --- |
+| B2 | 4,188,560 | `068d969abe467fba697670f9e001e44cfe6c20818ff77c4167350b4934f55732` | `cancelAllTouches` is private; its sole call uses `invoke-direct` instead of `invoke-virtual` |
+
+If B2 still closes, capture logcat before making further changes. The simplest
+non-root procedure is Developer options → USB debugging, then on a computer
+with Platform Tools:
+
+```sh
+adb devices
+adb logcat -c
+adb logcat -v threadtime AndroidRuntime:E art:E dex2oat:E linker:E ActivityManager:I '*:S'
+```
+
+Start the application once, copy the terminal output, and stop with `Ctrl-C`.
