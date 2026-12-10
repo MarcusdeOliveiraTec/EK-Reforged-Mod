@@ -1,23 +1,57 @@
 # REV07 controls — status and reproducible intake
 
-## Evidence available on 2026-12-10
+## Evidence and implementation on 2026-12-10
 
-The repository contains no REV06 APK, DEX, decoded smali, or prior control
-patch. The requested remote branch `fix/rev07-controls` was absent after
+The repository contains no APK or decoded smali. The requested remote branch
+`fix/rev07-controls` was absent after
 `git fetch origin --prune`; this working branch was created locally from
 `origin/main` (`0ca7bbccfad04d7c9e016663f471884cea6602c8`).
 
-Issue #1 and `docs/REV07.md` require an investigation of the **actual** REV06
-input path. Consequently, the two symptoms are reports, not confirmed causes:
+The supplied private REV06 DEX was validated before analysis:
+
+| Field | Value |
+| --- | --- |
+| volume | `classes.dex` |
+| DEX version | 035 |
+| size | 4,188,300 bytes |
+| SHA-256 | `c3b36193f845596a0eb7f0feb83748190e549195561b8d585e1fd1fb029b6d53` |
+
+The exact cause is in `AndroidMultiTouchHandler.onTouch`: `ACTION_CANCEL`
+was dispatched through the same branch as `ACTION_UP`, `ACTION_OUTSIDE`, and
+`ACTION_POINTER_UP`. It released only the action-index pointer (index zero for
+cancel) and left every other active pointer in `realId`, `touched` and `button`.
+The renderer subsequently never delivered `touchUp` to the owning Scene2D
+listener. This is a concrete cause of both reported symptoms. Opening inventory
+interrupts the attack because its UI transition clears the captured focus/state;
+it is not a valid release path.
 
 | Symptom | Plausible path requiring proof | Status |
 | --- | --- | --- |
-| Attack stays active after release | Android pointer lifecycle; game attack listener/state machine | not inspectable without REV06 DEX |
-| Joystick stays active after release | Android pointer lifecycle; Scene2D `Touchpad`; movement consumer | not inspectable without REV06 DEX |
+| Attack stays active after cancellation | Missing `touchUp` for non-index-zero active pointers | corrected in private DEX |
+| Joystick stays active after cancellation | Same backend defect; Touchpad did not track owner pointer | corrected in private DEX |
 
 The Sorrow `integration/xp80-final` branch was checked only as a reference.
 Its README says its proposed changes had not been implemented or validated;
 it therefore supplies no compatible patch or established fix for REV06.
+
+## Implemented private DEX changes
+
+- `AndroidMultiTouchHandler.cancelAllTouches(AndroidInput,long)` emits exactly
+  one queued type-1 (`touchUp`) event for each slot with a real active ID and a
+  valid button, then clears `realId`, `touched`, `button`, `deltaX` and `deltaY`.
+- `ACTION_CANCEL` invokes that routine instead of treating the cancel as a
+  single-pointer release. `ACTION_UP` and `ACTION_POINTER_UP` retain their
+  original single-pointer behavior.
+- `AndroidInput.onPause()` enters its existing input monitor, invokes the same
+  routine, and only then performs its existing array cleanup. The queue is not
+  cleared by `onPause` or `onResume`; `processEvents()` consumes the queued
+  releases after rendering resumes.
+- `Touchpad` records `activePointer` only after accepting `touchDown`; drag and
+  release from a different pointer are ignored, and the owner is reset to `-1`
+  on its release. This preserves simultaneous movement and attack/skill fingers.
+
+The private output is DEX 035, 4,188,644 bytes, SHA-256
+`48c5a3551e631a5fa4d8a709d4fc7b651fc95f343528e4a8f52507d5bb45dfe9`.
 
 ## Minimum private input needed
 
@@ -69,6 +103,8 @@ contents. It rejects malformed headers and mismatched `file_size` fields.
 - Pointer-slot reuse after cancellation and after resume.
 - No synthetic click/action after a cancellation.
 
-None of these tests has been run: the executable REV06 code is absent. No fix
-is claimed, and no equipment, attribute, enemy, economy, translation, save or
-proprietary asset was touched.
+Static validation completed: base and output headers/declared sizes validate,
+the fixed DEX can be disassembled again, and the expected patched methods and
+field are present. A physical Android regression pass remains mandatory; no APK
+was built or installed. No equipment, attribute, enemy, economy, translation,
+save or proprietary asset was altered in the repository.
