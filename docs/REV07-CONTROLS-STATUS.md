@@ -108,3 +108,38 @@ the fixed DEX can be disassembled again, and the expected patched methods and
 field are present. A physical Android regression pass remains mandatory; no APK
 was built or installed. No equipment, attribute, enemy, economy, translation,
 save or proprietary asset was altered in the repository.
+
+## Post-homologation crash investigation
+
+The first physical build closed before loading. This is not treated as a control
+result. Four private DEX files have been generated from the same original-smali
+tree to isolate ART/toolchain versus each patch layer:
+
+| Variant | Contents | Bytes | SHA-256 |
+| --- | --- | ---: | --- |
+| A | Original only, baksmali/smali round trip | 4,188,300 | `ec2d913581a9ac7393e1444437a52aea3701ec81500724fe470f558ffe06f5a2` |
+| B | A + collective `ACTION_CANCEL` release | 4,188,560 | `368fdc8112bd79d0441426f64ae91da0522764d6a01e56e6451524545de0c80e` |
+| C | B + synchronized `onPause` release | 4,188,604 | `c36f4df898091baf814985e0dded19d548933ee889d42cb6a267e3400d5323b3` |
+| D | C + Touchpad pointer ownership | 4,188,644 | `7fbd101aa5ef21dba58358864163a9188714311a58905b8afdaf2b7b7e75b2f6` |
+
+The round-tripped A was disassembled again and compared recursively with the
+original decoded smali: the diff is empty. All four variants were also accepted
+by JADX. Neither result validates ART verification.
+
+Homologate A, then B, C and D in that exact order, installing only a build that
+changes `classes.dex` each time. If A fails, stop: the Smali 2.5.2 DEX writer is
+not compatible with this runtime/build even without a functional patch. If B
+fails after A opens, the failure is in the collective-cancel method. If C fails,
+the pause monitor/call is implicated; if D fails, the Touchpad field/listener is
+implicated.
+
+Capture the failure before the next launch with:
+
+```sh
+adb logcat -c
+adb logcat -v threadtime AndroidRuntime:E art:E dex2oat:E linker:E ActivityManager:I '*:S'
+```
+
+Then launch the game once and save the complete `FATAL EXCEPTION`,
+`VerifyError`, `Verifier rejected class`, `NoSuchMethodError`, or
+`IncompatibleClassChangeError` section, including the first `Caused by` line.
