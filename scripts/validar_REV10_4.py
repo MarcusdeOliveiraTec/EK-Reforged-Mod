@@ -159,6 +159,17 @@ def main():
         for l in text(zn, D + f"ui/strings/{f}.txt").split("\n"):
             c = l.replace("\r", "").split("\t")
             tags[c[0].lower().strip()] += 1
+    for f in ("names", "names2"):
+        lb = text(zb, D + f"ui/strings/{f}.txt").split("\n")
+        ln = text(zn, D + f"ui/strings/{f}.txt").split("\n")
+        new_keys = {"travelling_peddler", "travelling_scribe"}
+        ln_cmp = [l for l in ln if l.split("\t")[0].lower() not in new_keys]
+        same = len(lb) == len(ln_cmp) and all(a.split("\t")[0] == b.split("\t")[0] and a.count("\t") == b.count("\t")
+                                               and a.split("\t")[:4] == b.split("\t")[:4] for a, b in zip(lb, ln_cmp))
+        check(f"{f}.txt: ordem, chaves, colunas e textos EN/ES/RU preservados", same)
+        def nopt(lines):
+            return sum(1 for l in lines[1:] if l.count("\t") >= 4 and l.split("\t")[0].strip() and not l.split("\t")[4].strip())
+        check(f"{f}.txt: linhas sem PT (antes -> depois)", nopt(ln) <= nopt(lb), f"{nopt(lb)} -> {nopt(ln)}")
     gd = [l for l in text(zn, D + "ui/strings/names.txt").split("\n") if l.startswith("GREEN_DOG\t")]
     check("GREEN_DOG unico e em PT-BR", len(gd) == 1 and gd[0].split("\t")[4] == "Cão Verde Falante",
           gd[0].split("\t")[4] if gd else "")

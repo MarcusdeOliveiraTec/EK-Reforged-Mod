@@ -8,7 +8,8 @@ As pendências 2 a 9 abaixo foram executadas; detalhes, evidências e hashes em 
 - Compra não remove item da loja e venda não adiciona: o catálogo é infinito por instância. `Shop` e `Items` são serializados com `GameLevelData` no save (JSON libGDX); o sorteio ocorre uma vez, na criação do `MonsterSpawn`.
 - Preço de compra `int(int(valor×mod)×fofoca)` com fofoca 1,00–0,91; venda `int(valor×mod)/4`. Loja tem 20 espaços.
 - `GREEN_DOG` está em `ui/strings/names.txt` (coluna PT vazia) e foi traduzido. Solliga passou a `flag14` (livre no atlas); Whitetower mantém `flag23`. `flags_linear.pack` só é usado no modo desktop.
-- Atualizador `scripts/Atualizar_REFORGED_REV10_4.py` (somente dados, sem DEX) e testes `scripts/validar_REV10_4.py` criados. Validação estática: 35/35. Sem teste Android.
+- Atualizador `scripts/Atualizar_REFORGED_REV10_4.py` (somente dados, sem DEX) e testes `scripts/validar_REV10_4.py` criados. Validação estática: 35/35 na primeira entrega. Sem teste Android.
+- Revisão complementar (13/12): itens garantidos e catálogos ampliados nas faixas 10+, Escriba nível 20+, frequência ampliada dos especialistas em janelas de nível, Caos/Destino só em drops, módulo `nomes` (136 chaves), auditoria de Rhoneis/Lamis e dos demais comerciantes, assinatura estrita. Validação estática 39/39. Pendências de decisão no fim de `REV10_4_RELATORIO.md`.
 
 ---
 
