@@ -11,6 +11,7 @@ As pendências 2 a 9 abaixo foram executadas; detalhes, evidências e hashes em 
 - Atualizador `scripts/Atualizar_REFORGED_REV10_4.py` (somente dados, sem DEX) e testes `scripts/validar_REV10_4.py` criados. Validação estática: 35/35 na primeira entrega. Sem teste Android.
 - Revisão complementar (13/12): itens garantidos e catálogos ampliados nas faixas 10+, Escriba nível 20+, frequência ampliada dos especialistas em janelas de nível, Caos/Destino só em drops, módulo `nomes` (136 chaves), auditoria de Rhoneis/Lamis e dos demais comerciantes, assinatura estrita. Validação estática 39/39. Pendências de decisão no fim de `REV10_4_RELATORIO.md`.
 - Versão candidata (13/12): Lamis em `flag25`, Pele de Urso fora do Fora da lei noturno, Taberneiro e Herbalista com produto garantido, módulo `itens` (44 correções de texto PT em produtos vendidos), assinatura também por `.pk8`, guia `REV10_4_ASSINATURA_LOCAL.md`, ideias comerciais registradas em `UNCHATED_LANDS.md` (17 a 21). Validação estática 50/50. Aguardando teste Android.
+- Documentação pública (13/12): `docs/publico/` (novidades, guia dos comerciantes, inventário e relatório técnico para jogadores) e plano interno da Release em `docs/REV10_4_RELEASE_PLANO.md`. Release não publicada; aguarda homologação física e autorização.
 
 ---
 

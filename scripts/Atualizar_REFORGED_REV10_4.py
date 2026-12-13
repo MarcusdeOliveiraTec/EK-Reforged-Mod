@@ -1225,6 +1225,10 @@ def main():
         patch_outlaw(files, report); log("  modulo comercio: Pele de Urso fora do fora da lei noturno")
     if "itens" not in a.pular:
         patch_itens(files, report); log(f"  modulo itens: {report['modulos']['itens']['alteracoes']} correcoes em {report['modulos']['itens']['itens']} produtos")
+    if "itens" not in a.pular:  # inventario usa os nomes ja corrigidos
+        for i, campos in ITENS_PT.items():
+            if "nome" in campos and i in items:
+                items[i]["name_pt"] = campos["nome"][1]
     if "nomes" not in a.pular:
         patch_nomes(files, report); log(f"  modulo nomes: {report['modulos']['nomes']['chaves']} chaves, {report['modulos']['nomes']['linhas_alteradas']} linhas")
     files.pop("_names_tags")
