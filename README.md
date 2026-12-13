@@ -2,9 +2,9 @@
 
 Projeto comunitário independente baseado no Reforged 1.5.5, com tradução brasileira, expansão de equipamentos, economia e melhorias de jogabilidade.
 
-## Revisão mais recente em testes: REV10E2
+## Revisão mais recente em testes: REV10.4
 
-A inicialização da REV10E2 foi confirmada pelo mantenedor em Samsung Android. A homologação completa das mecânicas e missões permanece em andamento. A Release existente será atualizada pelo mantenedor; confira o nome do APK efetivamente disponível antes de baixar. Até a substituição do arquivo, a distribuição permanece na REV07.
+Em 13/12/2026, o mantenedor confirmou a instalação e abertura da REV10.4 no Samsung Android, com versão interna 1.3.1182, e observou novas poções à venda durante uma viagem a Kingsbird. Teste inicial aprovado; homologação completa ainda pendente. A Release disponível permanece na REV10E2 até publicação da nova versão.
 
 ## Melhorias acumuladas
 
@@ -24,19 +24,27 @@ A inicialização da REV10E2 foi confirmada pelo mantenedor em Samsung Android. 
 
 Essas funcionalidades constam dos relatórios das revisões; o teste de abertura não equivale à validação de todas as mecânicas, probabilidades ou compatibilidade de saves.
 
+### Novidades da REV10.4
+
+- Armeiros e alquimistas com catálogos por nível, Mascate e Escriba viajantes, mercadorias básicas garantidas nas lojas revisadas.
+- Novos catálogos de equipamentos arcanos e pergaminhos; Caos e Destino permanecem exclusivos dos drops.
+- Correções de brasões de Solliga e Lamis, tradução de Cão Verde Falante, 136 chaves de nomes traduzidas e 44 correções de textos em 42 produtos.
+- Correção de arbitragem da Pele de Urso no vendedor noturno. DEX preservado; 50 verificações estáticas aprovadas conforme relatório de implementação.
+
+Documentação para jogadores: [novidades](https://github.com/MarcusdeOliveiraTec/EK-Reforged-Mod/blob/feat/rev10.4-traveling-merchants/docs/publico/REV10_4_NOVIDADES.md) · [guia dos comerciantes](https://github.com/MarcusdeOliveiraTec/EK-Reforged-Mod/blob/feat/rev10.4-traveling-merchants/docs/publico/REV10_4_GUIA_COMERCIANTES.md) · [inventário comercial](https://github.com/MarcusdeOliveiraTec/EK-Reforged-Mod/blob/feat/rev10.4-traveling-merchants/docs/publico/REV10_4_INVENTARIO_COMERCIAL.md) · [relatório técnico](https://github.com/MarcusdeOliveiraTec/EK-Reforged-Mod/blob/feat/rev10.4-traveling-merchants/docs/publico/REV10_4_RELATORIO_TECNICO.md).
+
 ## Download e instalação
 
 [**Acessar a Release e baixar o APK disponível**](https://github.com/MarcusdeOliveiraTec/EK-Reforged-Mod/releases/latest)
 
-A distribuição utiliza uma única Release, atualizada pelo mantenedor, condicionada à autorização dos titulares para redistribuição. A versão do arquivo disponível pode diferir da revisão mais recente em testes.
+A distribuição de APKs é condicionada à autorização dos titulares para redistribuição. A REV10.4 terá uma Release própria quando autorizada, preservando a anterior. A versão do arquivo disponível pode diferir da revisão mais recente em testes.
 
 **Já joga Reforged?** Exporte e verifique o backup do save antes de atualizar. Instale por cima somente quando o identificador do pacote e o certificado forem compatíveis. Não desinstale nem limpe os dados para resolver conflitos sem backup. Migração de outras versões não garantida.
 
 ## Próximas melhorias (planejamento)
 
-- Comerciantes itinerantes especializados, estoques variados, ofertas e ingredientes úteis.
-- Revisão de nomes não traduzidos, incluindo Cão Verde Falante, e dos brasões de cidades e facções, incluindo Solliga.
-- Auditoria de conteúdo adicional de Sorrow e outros mods de PC/Android, priorizando mapas, regiões, cidades, masmorras, missões e recursos visuais. Integração seletiva sujeita à compatibilidade e permissões dos autores. Nenhuma fusão adicional está anunciada como concluída.
+- Completar a homologação física da REV10.4 e registrar eventuais regressões.
+- Novas expansões de mundo e sistemas comerciais ficam reservadas ao projeto independente Unchated Lands, ainda não iniciado.
 
 ## Desenvolvimento e suporte
 
