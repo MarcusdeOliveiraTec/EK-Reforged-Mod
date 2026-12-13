@@ -25,6 +25,14 @@ Registro de decisões e ideias — 13/12/2026. Grafia escolhida pelo mantenedor:
 ## Banco de ideias (propostas, não aprovação automática)
 1. Caravanas comerciais; 2. patrulhas de facções; 3. masmorras com histórias próprias; 4. chefes com habilidades e fraquezas exclusivas; 5. diferenciação visual dos equipamentos; 6. missões com desfechos distintos; 7. novas utilidades para ingredientes; 8. áreas secretas e tesouros; 9. expansão de companheiros; 10. eventos aleatórios de viagem; 11. inimigos regionais; 12. missões de reputação; 13. diário de missões; 14. equilíbrio entre classes; 15. reaproveitar locais sem função; 16. sons ambientes regionais.
 
+### Economia comercial (registrado em 13/12/2026 a partir da REV10.4; não implementar antes da homologação)
+Limites do motor confirmados na REV10.4 por análise estática do DEX (detalhes em `docs/REV10_4_RELATORIO.md`). Cada item exige intervenção no DEX ou em serialização e precisa de teste de saves antigos.
+17. **Estoque limitado por quantidade.** Hoje a compra não remove o item da loja (`Shop.removeItem` vazio, catálogo infinito por encontro). Exige decrementar `Items.stackUnits` na compra, tratar quantidade zero e garantir que o JSON do save aceite o novo estado. Habilitaria reintroduzir Caos e Destino em comerciantes com uma unidade.
+18. **Preços aleatórios por encontro.** Multiplicar `Shop.modifier` por um fator sorteado na criação do `Shop` (persistido no save). Manter as proteções contra revenda a NPC e arbitragem entre lojas.
+19. **Frequência ponderada dos comerciantes.** `SpawnTable.a(Rarity)` sorteia uniformemente; um peso por linha permitiria 5–7% constantes para Mascate e Escriba em todos os níveis, sem as janelas da REV10.4 e sem reduzir outros encontros.
+20. **Especialização comercial regional mais ampla.** Catálogos por região e facção (Varsília, Mercia, Ilmara, Thuram, Sorrowland), mercadorias locais e compradores especializados, aproveitando as faixas de nível da REV10.4.
+21. **Renovação comercial avançada.** Hoje o estoque muda só quando o nível é regenerado. Proposta: renovação por tempo de jogo, por reputação ou por evento, com registro no save.
+
 ## Radar de mods — referências reunidas nas conversas
 Links históricos para pesquisa; disponibilidade, versão, autoria, conteúdo e licenças precisam de confirmação antes de integração. Nenhum recurso externo foi incorporado por este registro.
 | Mod | Referência | Interesse/estado |

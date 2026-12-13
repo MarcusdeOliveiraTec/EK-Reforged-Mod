@@ -1,8 +1,8 @@
 # REV10.4 — relatório técnico de implementação
 
-13/12/2026, revisão complementar incluída. Base: `Reforged_REV10E2_TESTE.apk`, 338050882 bytes, SHA-256 `e7d18b553f9792f46b3089d6c70457ae76a35c94beb158da91a21b9bb4d8370f`. Pacote `net.ralexander.reforged`, minSdk 16, targetSdk 29, assinatura original somente v1 (alias `REFORGED`, certificado SHA-256 `ecf8e2d03d6021d43360e782a6e293791d2778b299cdfbcb43a30228ba99c6b5`).
+13/12/2026. **Versão candidata à homologação final** (revisão complementar e ajustes finais incluídos). Base: `Reforged_REV10E2_TESTE.apk`, 338050882 bytes, SHA-256 `e7d18b553f9792f46b3089d6c70457ae76a35c94beb158da91a21b9bb4d8370f`. Pacote `net.ralexander.reforged`, minSdk 16, targetSdk 29, assinatura original somente v1 (alias `REFORGED`, certificado SHA-256 `ecf8e2d03d6021d43360e782a6e293791d2778b299cdfbcb43a30228ba99c6b5`).
 
-Situação: **implementado e validado estaticamente; não homologado em aparelho**. Nenhuma alteração no DEX.
+Situação: **candidata à homologação; validada estaticamente (50/50), não testada em aparelho**. Nenhuma alteração no DEX.
 
 ## Entregáveis no repositório
 
@@ -11,6 +11,7 @@ Situação: **implementado e validado estaticamente; não homologado em aparelho
 | `scripts/Atualizar_REFORGED_REV10_4.py` | Atualizador Termux. Confere hash da base, aplica os módulos, valida a economia, grava APK alinhado, assina localmente via `apksigner` e **recusa** certificado diferente do da REV10E2. Sem dependências pip. |
 | `scripts/validar_REV10_4.py` | Testes estáticos base × APK gerado, reproduzindo o parser do motor. |
 | `docs/REV10_4_HOMOLOGACAO.md` | Checklist de teste no Android. |
+| `docs/REV10_4_ASSINATURA_LOCAL.md` | Como assinar com a chave original no próprio aparelho, sem enviá-la a ninguém. |
 
 Nenhum APK, DEX, recurso extraído, save ou chave foi versionado.
 
@@ -19,9 +20,10 @@ Nenhum APK, DEX, recurso extraído, save ou chave foi versionado.
 | Módulo | Arquivos | Resumo |
 |---|---|---|
 | `cao_verde` | `ui/strings/names.txt` | `GREEN_DOG` → Cão Verde Falante |
-| `brasao` | `world/factions.txt` | Solliga `flag23` → `flag14`; Whitetower preservado |
-| `comercio` | `roads_varsilia.txt`, `roads_sorrowland.txt`, `lannegar.txt`, `names2.txt` | Comerciantes por faixa de nível, especialistas, garantidos, proteções econômicas |
+| `brasao` | `world/factions.txt` | Solliga `flag23` → `flag14`; Lamis `flag24` → `flag25`; Whitetower e Rhoneis preservados |
+| `comercio` | `roads_varsilia.txt`, `roads_sorrowland.txt`, `lannegar.txt`, `night_varsilia.txt`, `names2.txt` | Comerciantes por faixa de nível, especialistas, garantidos, proteções econômicas; Pele de Urso fora do Fora da lei noturno |
 | `nomes` | `names.txt`, `names2.txt` | 136 chaves traduzidas (139 linhas) |
+| `itens` | `rules/items_text.txt` | 44 correções em nomes e descrições PT de 42 produtos vendidos |
 
 Todos podem ser desativados com `--pular`.
 
@@ -33,7 +35,7 @@ Todos podem ser desativados com `--pular`.
 
 `town_solliga` e `town_whitetower` apontavam para `flag23`. Solliga passa a `flag14`, livre no atlas. O brasão é resolvido só pelo nome em `factions.txt` (`WorldFaction.b()`), sem nada no save. Pode ser trocado com `--brasao-solliga flag11|flag25`.
 
-### Investigação Rhoneis e Lamis (sem alteração)
+### Rhoneis e Lamis (aplicado na versão candidata)
 
 | Evidência | Rhoneis | Lamis |
 |---|---|---|
@@ -44,7 +46,7 @@ Todos podem ser desativados com `--pular`.
 
 Padrão visual dos brasões: as cidades ilmaranas usam sol (`flag24` Rhoneis, `flag30` Fögas; o reino `flag32` também é um sol). `flag25` é o mesmo desenho de `flag24` (losango com sol) em paleta verde e não é usado por nenhuma facção, a mesma relação que existe entre `flag23` e `flag14`. Nenhum consumidor no DEX referencia `flagNN` diretamente.
 
-Leitura: Lamis entrou depois, reaproveitando o brasão de Rhoneis, e `flag25` parece ter sido feito para ela. É inferência, não há fonte original. **Proposta para decisão:** Lamis → `flag25`, Rhoneis mantém `flag24`. Alteração de uma célula, não aplicada.
+Leitura: Lamis entrou depois, reaproveitando o brasão de Rhoneis, e `flag25` parece ter sido feito para ela. É inferência, não há fonte original. **Aprovado e aplicado:** Lamis → `flag25`, Rhoneis mantém `flag24`. O atualizador confere as duas linhas originais e recusa se `flag25` já estiver em uso (por exemplo, se alguém passar `--brasao-solliga flag25`).
 
 Outros achados: `graphics/flags_linear.pack` é um atlas antigo de itens, mas só carrega no modo desktop (`ExiledKingdoms.h`); sem efeito no Android. `flag11` segue sem uso.
 
@@ -103,6 +105,8 @@ Custo: nas janelas, os demais encontros incomuns (inclusive Alquimista e Viajant
 
 O atualizador recusa gerar o APK se algum item novo: não existir, tiver valor ≤ 0, for chave ou item de missão (`OnTake`), não tiver ícone, conceder ouro/itens/talento/ponto/viagem, for o Anel do Comerciante, for verificado por missão e nunca vendido na base (exceto mercadorias do Mascate com margem), render lucro na revenda a NPC (margem de 10% sobre o maior pagamento em conversa), permitir arbitragem entre lojas (maior modificador do jogo: 1,25) ou sair de graça. Pergaminhos aleatórios têm o valor esperado em ouro calculado nos dois regimes do motor (nível < 11 e ≥ 11).
 
+Taberneiro (Hidromel Gigante) e Herbalista (Poção Menor de Cura) passam a ter um produto garantido, como os demais comerciantes desta revisão; os itens originais ficam com as mesmas chances.
+
 Avisos preexistentes preservados: `10115#1` (Etanol) nunca sorteia; Orquídea Azul do Herbalista rende 40 na missão única do alquimista de Lannegar.
 
 ## Módulo 4 — Nomes sem tradução
@@ -113,13 +117,27 @@ Critérios: só termos comuns em inglês; nomes próprios preservados (`Capitão
 
 Restam 45 chaves sem PT, todas nomes próprios ou termos idênticos em português (Portal, Yeti, Vorator), títulos mantidos pela convenção (Lady, Sir, Magister) ou Chansonnier. Lista em `auditoria_nomes_sem_PT.json`.
 
-## Auditoria dos demais comerciantes (sem alteração)
+## Módulo 5 — Nomes e descrições dos produtos vendidos
+
+Revisei o texto PT (`items_text.txt`, colunas `name_PT` e `desc_PT`) dos 246 produtos dos catálogos desta revisão. Inglês, espanhol e demais idiomas ficam intactos; o módulo confere o texto PT original antes de trocar.
+
+| Tipo | Exemplos |
+|---|---|
+| Ortografia | Poção da Invisibilidade; Pó Faiscante; Anel Maior de Resistência; Anel antigo; Uma raiz bulbosa; parede de aço; Couraça de Placa Abençoada; Adaga Venenosa de Aço Azul; Pedaço de Pão/Carne |
+| Tradução incompleta | Pergaminho: Conjurar Lobo (era “Sumonar”); Pergaminho: Paralisar Mortos-Vivos (era “Parar Undead”); “Concede +X de resistência a fogo/frio/choque/toxinas/morte” (era “um bônus +X” sem dizer de quê, e “Condece”); “bônus de XP” nos pergaminhos de sabedoria; “aleatoriamente” |
+| Concordância | Criadas nas Forjas Arcanas (luvas e botas thuramianas); Este escudo foi abençoado; frases de aço azul e do Elmo da Legião |
+| Descrição contrária ao efeito real | Veneno de Aranha: 15 segundos (o PT dizia 10; inglês e `OnUse` dizem 15). Paralisar Mortos-Vivos: 3 segundos (o DEX aplica 3; o PT dizia 4). 10151: nome e descrição tinham sido copiados de outra poção; passa a “Explorador de Energia”, +90 de resistência a choque por 2 minutos, como no inglês e no `OnUse`. |
+| Redundância | Pergaminho do Acaso: frase repetida sobre encontros protegidos removida |
+
+Lista completa, com texto antes e depois, em `relatorio_REV10_4.json` (`modulos.itens`).
+
+## Auditoria dos demais comerciantes (somente o Fora da lei noturno foi alterado)
 
 | Tabela | Onde | NPC / conversa | Achados |
 |---|---|---|---|
 | `h13_trader` | `H13_2.tmx` | Viajante Suspeito / `H13_trader_talk`, mod 1,0 | 20 itens, média 10,3, sem lojas vazias. `101#100` e `381#100` saem em 99%, não 100%. Sem risco econômico. |
 | `night_varsilia` | `NG.tmx` (noite) | Mago / `night_magician3` | Catálogo igual ao Alquimista original; sem achados. |
-| `night_varsilia` | `NG.tmx` (noite) | Fora da lei / `night_outlaw2`, mod 0,8 | **Exploração preexistente:** Pele de Urso (1014) custa 145 a 160 e Arius (`G10_arius`) paga 180. Loja vazia em 0,7%. Correção proposta: retirar `1014#30` desse catálogo (ou usar mod ≥ 1,1). Não aplicada: NPC temático fora do escopo. |
+| `night_varsilia` | `NG.tmx` (noite) | Fora da lei / `night_outlaw2`, mod 0,8 | Exploração preexistente: Pele de Urso (1014) custava 145 a 160 e Arius (`G10_arius`) paga 180. **Corrigido:** `1014#30` retirado; os outros 19 itens e o modificador ficam iguais. A pele continua no Mascate (1,25) e nos compradores especializados. Efeito colateral: chance de loja vazia desse NPC passa de 0,7% para 1,2% (catálogo temático, sem item garantido). |
 | `sky_trader` | `P10.tmx` | Cavaleiro Celeste / `sky_knight_dealer`, mod 1,08 | Sem achados econômicos; `533#100` = 99%. |
 | `g10house` | `G10_house.tmx` | Assistente / `G10_torg` | 8 itens garantidos (sem `#`); sem achados. |
 | `roads_test` | nenhum mapa | Armeiro de teste | Não usado no jogo; não alterado. |
@@ -128,14 +146,14 @@ Detalhes completos em `relatorio_REV10_4.json` (`auditoria_outros_comerciantes`)
 
 ## Assinatura
 
-Com `--keystore`, o atualizador lê o certificado da REV10E2 (`apksigner`, com `keytool` como alternativa) antes de pedir a senha. Interrompe com código 3, sem deixar APK assinado na pasta, quando:
+Com `--keystore` (ou `--chave-pk8` + `--certificado`), o atualizador lê o certificado da REV10E2 (`apksigner`, com `keytool` como alternativa) antes de pedir a senha. Interrompe com código 3, sem deixar APK assinado na pasta, quando:
 
 - o certificado da base não pode ser lido;
 - o `apksigner` falha ao assinar;
 - o APK assinado não passa no `apksigner verify` ou tem mais de um assinante;
 - o certificado é diferente do da REV10E2.
 
-`--chave-teste` libera outra chave apenas para homologação e grava `Reforged_REV10_4_CHAVE_TESTE.apk`. Os quatro caminhos foram testados aqui (incluindo o caso compatível, simulado com uma base assinada pela mesma chave de teste).
+`--chave-teste` libera outra chave apenas para homologação e grava `Reforged_REV10_4_CHAVE_TESTE.apk`. Os caminhos foram testados aqui com keystore e com par `.pk8`, incluindo o caso compatível, simulado com uma base assinada pela mesma chave de teste. Passo a passo para o mantenedor em `docs/REV10_4_ASSINATURA_LOCAL.md`.
 
 ## Compatibilidade com saves
 
@@ -143,27 +161,39 @@ Nenhuma classe, campo serializado ou ID alterado. Encontros já gerados num save
 
 ## Resultados estáticos
 
-`validar_REV10_4.py`: 39 verificações aprovadas, 0 falhas, incluindo preservação de ordem, chaves, colunas e textos EN/ES/RU nos arquivos de nomes. `apksigner verify` aprovado em v1, v2 e v3 no APK de chave de teste; zipalign verificado.
+`validar_REV10_4.py`: 50 verificações aprovadas, 0 falhas. Novas na versão candidata: Lamis em `flag25` e Rhoneis em `flag24`; Fora da lei sem a Pele de Urso e com os outros 19 itens; `items_text.txt` com IDs e idiomas não PT intactos; produtos vendidos sem os erros conhecidos de grafia; toda loja das tabelas revisadas com item garantido. `apksigner verify` aprovado em v1, v2 e v3 no APK de chave de teste; zipalign verificado.
 
 ## Hashes
 
 | Artefato | SHA-256 |
 |---|---|
 | Base REV10E2 | `e7d18b553f9792f46b3089d6c70457ae76a35c94beb158da91a21b9bb4d8370f` |
-| `Reforged_REV10_4_nao_assinado.apk` (determinístico) | `95c4dc3183f0b083fc6286cd3b743703bb84cb1b954d231584dff46fca415c5e` |
+| `Reforged_REV10_4_nao_assinado.apk` (determinístico) | `e03210e7f5099e6ae02a01ede2eb909d811c1f695a1f69c3128713836cfb1c3a` |
 | `names.txt` antes → depois | `eaef0f74…6b6a` → `24da5e67…0384` |
 | `names2.txt` | `1f3be475…530c` → `143d72ac…c2e2` |
-| `factions.txt` | `eb6053ae…c641` → `7ed868a5…00ef` |
+| `factions.txt` | `eb6053ae…c641` → `cbc9efe4…28f0` |
+| `items_text.txt` | `0091b300…088c` → `667ad266…3279` |
+| `night_varsilia.txt` | `5cb8e96b…466a` → `8a256513…a1d0` |
 | `roads_varsilia.txt` | `d22a4550…a3ba` → `9aead372…3888` |
 | `roads_sorrowland.txt` | `bf998b99…080e` → `5c3361e6…c8d2` |
-| `lannegar.txt` | `68b04322…27a2` → `2ed4514a…0f4b` |
+| `lannegar.txt` | `68b04322…27a2` → `2a70bb23…7029` |
 
 Hashes completos em `relatorio_REV10_4.json`.
 
-## Pendências para decisão
+## Decisões aplicadas na versão candidata
 
-1. Lamis → `flag25` (evidência acima).
-2. Retirar a Pele de Urso do Fora da lei noturno de Nova Garand.
-3. Manter, estreitar ou remover a janela de frequência ampliada dos especialistas.
-4. Motor (DEX, não feito): seleção ponderada em `SpawnTable` para frequência constante; variação aleatória de preço por encontro em `Shop`.
-5. Teste em aparelho (checklist).
+1. Lamis → `flag25`, Rhoneis em `flag24`.
+2. Pele de Urso fora do Fora da lei noturno.
+3. Janelas de frequência do Mascate e do Escriba mantidas (Varsília 8–15, Sorrowland 16–17).
+4. Taberneiro e Herbalista com produto garantido.
+5. Nomes e descrições dos produtos vendidos revisados.
+6. Caos e Destino só em drops.
+7. DEX intacto.
+
+## Encaminhado ao Unchated Lands (banco de ideias, não implementado)
+
+Estoque limitado por quantidade, preços aleatórios por encontro, frequência ponderada dos comerciantes, especialização comercial regional mais ampla e renovação comercial avançada. Registro em `docs/UNCHATED_LANDS.md`, itens 17 a 21.
+
+## Pendente
+
+- Teste em aparelho (`docs/REV10_4_HOMOLOGACAO.md`), com assinatura local (`docs/REV10_4_ASSINATURA_LOCAL.md`).

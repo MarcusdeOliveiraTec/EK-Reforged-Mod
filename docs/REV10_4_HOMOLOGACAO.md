@@ -1,10 +1,14 @@
-# REV10.4 — checklist de homologação
+# REV10.4 — checklist de homologação (versão candidata)
 
 Marque somente com evidência (print, vídeo ou anotação do save usado). Teste estático aprovado não substitui nenhum item abaixo.
 
 ## 0. Geração no Termux
 
-- [ ] `pkg install python apksigner` (ou `openjdk-17` e `APKSIGNER_JAR` apontando para um `apksigner.jar`).
+Passo a passo da assinatura com a chave original: `docs/REV10_4_ASSINATURA_LOCAL.md`.
+
+
+- [ ] `pkg install python openjdk-17 apksigner`.
+- [ ] SHA-256 da chave conferido com `keytool` antes de gerar (`EC:F8:E2:D0:…:C6:B5`).
 - [ ] `python Atualizar_REFORGED_REV10_4.py Reforged_REV10E2_TESTE.apk --verificar` termina com “validacao de catalogos: OK”.
 - [ ] `python Atualizar_REFORGED_REV10_4.py Reforged_REV10E2_TESTE.apk --keystore SUA.jks --alias SEU_ALIAS`.
 - [ ] Saída diz “certificado identico ao da REV10E2” e existe `Reforged_REV10_4_assinado.apk`.
@@ -28,7 +32,7 @@ Marque somente com evidência (print, vídeo ou anotação do save usado). Teste
 - [ ] Reputação/facções: Solliga mostra brasão próprio (flor de lis vermelha sobre preto), diferente de Whitetower.
 - [ ] Whitetower continua com o brasão anterior.
 - [ ] Demais brasões da tela de reputação carregam (nenhum vazio).
-- [ ] Lamis e Rhoneis continuam com o mesmo brasão (sem alteração nesta revisão; ver proposta no relatório).
+- [ ] Lamis mostra o sol verde (`flag25`); Rhoneis mantém o sol amarelo (`flag24`).
 - [ ] Nomes traduzidos (amostra): Herborista e Alquimista viajante em Lannegar, Estalajadeiro, Barqueiro, Capitão/Capitã, Comerciante; nomes próprios inalterados.
 - [ ] Nenhum nome aparece vazio ou com texto de outra chave.
 
@@ -41,10 +45,21 @@ Registrar nível do personagem, mapa e itens vistos.
 - [ ] Nível 18+: Armeiro com placa e armas elementais; preços cerca de 10% acima.
 - [ ] Alquimista e Viajante Suspeito abrem a loja; Viajante Suspeito mantém o desconto e a conversa original.
 - [ ] Mascate Viajante e Escriba Viajante aparecem com nome em PT-BR e retrato (cerca de 3% dos sorteios cada; 5–6% em Varsília níveis 8–15 e Sorrowland 16–17).
+- [ ] Taberneiro e Herbalista de Lannegar sempre têm Hidromel Gigante e Poção Menor de Cura.
 - [ ] Nenhuma loja itinerante abre vazia; os itens garantidos da faixa estão presentes (ex.: Armeiro 18+ com Couraça de Placa e Escudo de Aço).
 - [ ] Faixas avançadas mostram variedade (armeiro e alquimista com cerca de 9 a 12 itens).
 - [ ] Escriba nível 20+: equipamento arcano avançado (séries 15xxx superiores, cintos e orbes de mago).
 - [ ] Pergaminhos do Caos e do Destino não aparecem em nenhum comerciante.
+- [ ] Fora da lei que vende à noite em Nova Garand: não vende Pele de Urso; demais itens e desconto iguais.
+- [ ] Mascate continua vendendo Pele de Urso; Arius e os caçadores Varannari continuam comprando.
+
+## 3a. Textos dos produtos
+
+- [ ] Poção da Invisibilidade, Pergaminho: Conjurar Lobo e Pergaminho: Paralisar Mortos-Vivos com nomes corretos.
+- [ ] Poções de resistência dizem o tipo (“+25 de resistência a fogo por 1 minuto”).
+- [ ] Veneno de Aranha diz 15 segundos; Paralisar Mortos-Vivos diz 3 segundos.
+- [ ] Explorador de Energia (+90 de resistência a choque por 2 minutos), se encontrado.
+- [ ] Nenhum nome ou descrição de item aparece vazio ou em inglês por engano.
 - [ ] Lannegar: Taberneiro e Herbalista abrem a loja com os itens originais e os novos.
 - [ ] Nenhuma loja trava a interface ao abrir; ícones de todos os itens aparecem.
 

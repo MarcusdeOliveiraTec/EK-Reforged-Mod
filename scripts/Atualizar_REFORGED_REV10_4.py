@@ -9,6 +9,7 @@ Uso no Termux (exemplos):
   python Atualizar_REFORGED_REV10_4.py Reforged_REV10E2_TESTE.apk
   python Atualizar_REFORGED_REV10_4.py Reforged_REV10E2_TESTE.apk \
       --keystore ~/reforged.jks --alias reforged
+  (ou --chave-pk8 chave.pk8 --certificado cert.x509.pem; ver docs/REV10_4_ASSINATURA_LOCAL.md)
 
 Sem --keystore o script entrega um APK alinhado e NAO assinado, pronto para
 assinatura local. A senha da keystore e pedida pelo apksigner; nunca e lida,
@@ -16,10 +17,12 @@ gravada ou registrada por este script.
 
 Modulos (todos ativos por padrao, desative com --pular):
   cao_verde   Nome GREEN_DOG em PT-BR (Cao Verde Falante)
-  brasao      Solliga deixa de reutilizar flag23 (Whitetower) e passa a flag14
+  brasao      Solliga deixa de reutilizar flag23 (Whitetower) e passa a flag14;
+              Lamis deixa de reutilizar flag24 (Rhoneis) e passa a flag25
   comercio    Comerciantes itinerantes especializados por faixa de nivel,
               dois especialistas novos e nomes PT-BR desses especialistas
   nomes       Traducao PT-BR de nomes de NPC/locais ainda em ingles
+  itens       Nomes e descricoes PT-BR dos produtos vendidos (ortografia e efeito)
 
 Assinatura: com --keystore o atualizador exige o mesmo certificado da REV10E2 e
 interrompe (sem deixar APK assinado) se ele divergir ou nao puder ser validado.
@@ -52,7 +55,12 @@ GREEN_DOG_PT = "Cão Verde Falante"
 # --------------------------------------------------------------------------
 SOLLIGA_OLD = "town_solliga\t23\t101,102,103,108\tflag23"
 SOLLIGA_FLAG_DEFAULT = "flag14"
-FLAGS_LIVRES = ("flag11", "flag14", "flag25")
+# Lamis (Ilmara, codigo 21, entrou depois de Rhoneis) reutilizava flag24 de Rhoneis.
+# flag25 e o mesmo desenho de flag24 em verde e nao tinha uso. Aprovado para a REV10.4.
+LAMIS_OLD = "town_lamis\t21\t101,102,103,108\tflag24"
+LAMIS_FLAG = "flag25"
+RHONEIS_LINE = "town_rhoneis\t8\t101,102,103,108\tflag24"
+FLAGS_LIVRES = ("flag11", "flag14")  # flag25 passa a ser de Lamis
 
 # --------------------------------------------------------------------------
 # Modulo comercio
@@ -138,12 +146,12 @@ SHADY = [
         (3005, 30), (3007, 30), (3008, 30), (3024, 12), (5006, 35), (5007, 40), (5016, 45),
         (6001, 25), (6002, 25), (6004, 12), (15300, 18), (5014, 25), (1005, 20), (1006, 20), (1007, 20)]),
 ]
-CAVIST = [(1, 999, "", [
-    (5026, 95), (5029, 95), (5037, 95), (5082, 60), (5083, 50), (5084, 40), (5080, 50),
+CAVIST = [(1, 999, "", [  # Hidromel Gigante garantido
+    (5029, G), (5026, 95), (5037, 95), (5082, 60), (5083, 50), (5084, 40), (5080, 50),
     (10114, 70), (5038, 10), (10115, 1)])]
-HERBALIST = [(1, 999, "", [
-    (2100, 95), (2101, 95), (2102, 95), (2103, 95), (2104, 70), (2105, 65), (10359, 55),
-    (5000, 40), (5040, 30)])]
+HERBALIST = [(1, 999, "", [  # Pocao Menor de Cura garantida
+    (5000, G), (2100, 95), (2101, 95), (2102, 95), (2103, 95), (2104, 70), (2105, 65), (10359, 55),
+    (5040, 30)])]
 
 # Especialistas novos. Mod do mascate garante margem contra revenda a NPC.
 PEDDLER = [(1, 999, "1.25", [
@@ -357,6 +365,65 @@ NOMES_PT = {
     "PUMPKINO": ("Pumpkin", "Abóbora"),
     "PUMPKINY": ("Pumpkin", "Abóbora"),
     "GREAT_ALTAR": ("Great Altar", "Grande Altar"),
+}
+
+# Fora da lei noturno de Nova Garand (night_varsilia, conversa night_outlaw2, mod 0,8):
+# a Pele de Urso custava 145 a 160 e Arius (G10_arius) paga 180. Sai do catalogo;
+# continua no Mascate (mod 1,25) e nos compradores especializados.
+OUTLAW_TABLE = "world/spawntables/night_varsilia.txt"
+OUTLAW_ORIG = ("bandit_rick", "night_outlaw2", "580#15,583#15,604#15,581#15,584#15,582#15,1012#10,1014#30,1018#5,3005#30,3007#30,3008#30,5003#20,5006#30,5007#40,5016#40,5021#25,6001#20,6002#20,6003#20", "0.8")
+OUTLAW_REMOVE = "1014#30"
+
+# --------------------------------------------------------------------------
+# Modulo itens: nomes e descricoes PT-BR dos produtos vendidos pelos comerciantes
+# desta revisao (rules/items_text.txt, colunas name_PT e desc_PT). Corrige
+# ortografia, traducoes incompletas e descricoes que contradiziam o efeito real
+# (5014: 15 s no ingles e no OnUse; 6010: TurnUndead paralisa 3 s no DEX;
+# 10151: nome e descricao copiados de outra pocao, efeito real +90 por 2 min).
+# --------------------------------------------------------------------------
+ITENS_PT = {  # id: {coluna: (PT atual na REV10E2, PT corrigido)}
+    142: {"nome": ('Couraça de Placa Abençoado', 'Couraça de Placa Abençoada')},
+    155: {"descricao": ('Placas Mercianas é considerada a melhor; Julgando por essa peça, realmente é.', 'A placa merciana é considerada a melhor. Julgando por esta peça, realmente é.')},
+    184: {"descricao": ('Nada como uma parece de aço entre você e o mal.', 'Nada como uma parede de aço entre você e o mal.')},
+    233: {"descricao": ('Criado nas Forjas Arcanas de Icemist.', 'Criadas nas Forjas Arcanas de Icemist.')},
+    235: {"descricao": ('Criado nas Forjas Arcanas de Icemist.', 'Criadas nas Forjas Arcanas de Icemist.')},
+    534: {"descricao": ('Magistralmente elaborada, leve e afiada lâmina de duas mãos.', 'Lâmina de duas mãos magistralmente elaborada, leve e afiada.')},
+    538: {"descricao": ('Magistralmente elaboradora, leve e afiado.', 'Magistralmente elaborado, leve e afiado.')},
+    539: {"descricao": ('Magistralmente elaborado, leve e afiado grande machado de duas mãos', 'Grande machado de duas mãos, magistralmente elaborado, leve e afiado.')},
+    576: {"nome": ('Adaga venenosa de Aço Azul', 'Adaga Venenosa de Aço Azul')},
+    716: {"descricao": ('Provavelmente não é a mais arma mais honrosa do mundo.', 'Provavelmente não é a arma mais honrosa do mundo.')},
+    1007: {"nome": ('Pó Faíscante', 'Pó Faiscante')},
+    2103: {"descricao": ('Uma raíz bulbosa.', 'Uma raiz bulbosa.')},
+    3002: {"descricao": ('Anél antigo, provavelmente dos dias do Império.', 'Anel antigo, provavelmente dos dias do Império.')},
+    3024: {"nome": ('Anél Maior de Resistência', 'Anel Maior de Resistência')},
+    5006: {"nome": ('Poção da Invisbilidade', 'Poção da Invisibilidade')},
+    5008: {"descricao": ('Concede um bônus +25 por 1 minuto.', 'Concede +25 de resistência a fogo por 1 minuto.')},
+    5009: {"descricao": ('Concede um bônus +25 por 1 minuto.', 'Concede +25 de resistência a frio por 1 minuto.')},
+    5010: {"descricao": ('Concede um bônus +20 por 1 minuto. O rótulo diz que protege de fantasmas, mas fantasmas não existem, certo?', 'Concede +20 de resistência à morte por 1 minuto. O rótulo diz que protege de fantasmas, mas fantasmas não existem, certo?')},
+    5011: {"descricao": ('Concede um bônus +25 por 1 minuto.', 'Concede +25 de resistência a choque por 1 minuto.')},
+    5012: {"descricao": ('Concede um bônus +25 por 1 minuto.', 'Concede +25 de resistência a toxinas por 1 minuto.')},
+    5014: {"descricao": ('Cubra sua lâmina com isso para +4 dano tóxico (10 segundos).', 'Cubra sua lâmina com isto para +4 de dano tóxico (15 segundos).')},
+    5015: {"descricao": ('cubra sua lâmina com isso para +7 dano tóxico (10 segundos).', 'Cubra sua lâmina com isto para +7 de dano tóxico (10 segundos).')},
+    5026: {"descricao": ('O café da manhã básico do corsário. Cura randômicamente até 60hp, mas pode ter efeitos colaterais.', 'O café da manhã básico do corsário. Cura aleatoriamente até 60 HP, mas pode ter efeitos colaterais.')},
+    5030: {"descricao": ('Concede um bônus +40 por 1 minuto.', 'Concede +40 de resistência a fogo por 1 minuto.')},
+    5031: {"descricao": ('Concede um bônus +40 por 1 minuto.', 'Concede +40 de resistência a frio por 1 minuto.')},
+    5032: {"descricao": ('Concede um bônus +40 por 1 minuto. O rótulo diz que protege de fantasmas, mas fantasmas não existem, certo?', 'Concede +40 de resistência à morte por 1 minuto. O rótulo diz que protege de fantasmas, mas fantasmas não existem, certo?')},
+    5033: {"descricao": ('Condece um bônus +40 por 1 minuto.', 'Concede +40 de resistência a choque por 1 minuto.')},
+    5034: {"descricao": ('Condece um bônus +40 por 1 minuto.', 'Concede +40 de resistência a toxinas por 1 minuto.')},
+    5050: {"descricao": ('Concede um bônus +80 pra Resistência à morte por 1 minuto. Use com sabedoria!', 'Concede +80 de resistência à morte por 1 minuto. Use com sabedoria!')},
+    5082: {"nome": ('Pedaço de pão', 'Pedaço de Pão')},
+    5084: {"nome": ('Pedaço de carne', 'Pedaço de Carne')},
+    6003: {"descricao": ('Ganha +7% XP bonus por 2 dias', 'Concede +7% de bônus de XP por 2 dias.')},
+    6004: {"descricao": ('Ganha +10% XP bonus por 2 dias.', 'Concede +10% de bônus de XP por 2 dias.')},
+    6005: {"descricao": ('Ganha +15% XP bonus por 2 dias.', 'Concede +15% de bônus de XP por 2 dias.')},
+    6006: {"nome": ('Pergaminho: Sumonar Lobo', 'Pergaminho: Conjurar Lobo')},
+    6010: {"nome": ('Pergaminho: Parar Undead', 'Pergaminho: Paralisar Mortos-Vivos'), "descricao": ('Paraliza por 4 segundos todos mortos-vivos inimigos num raio de 4 metros.', 'Paralisa por 3 segundos todos os mortos-vivos inimigos num raio de 4 metros.')},
+    10151: {"nome": ('Poção Maior de Resistir Choque', 'Explorador de Energia'), "descricao": ('Condece um bônus +40 por 1 minuto.', 'O meio de proteção mais poderoso contra descargas: concede +90 de resistência a choque por 2 minutos.')},
+    10283: {"descricao": ('Esta arma foi abençoada no templo dos deuses do Norte.', 'Este escudo foi abençoado no templo dos deuses do Norte.')},
+    15115: {"descricao": ('Ganha +50% XP bonus por 2 dias.', 'Concede +50% de bônus de XP por 2 dias.')},
+    15116: {"descricao": ('Ganha +60% XP bonus por 2 dias.', 'Concede +60% de bônus de XP por 2 dias.')},
+    15117: {"descricao": ('Ganha +80% XP bonus por 2 dias.', 'Concede +80% de bônus de XP por 2 dias.')},
+    15300: {"descricao": ('O efeito é sorteado ao usar. Pode beneficiar ou prejudicar. Abaixo do nível 11, resultados perigosos dão cura; em encontros protegidos não produz efeito. Não pode ser usado em encontros protegidos.', 'O efeito é sorteado ao usar e pode beneficiar ou prejudicar. Abaixo do nível 11, resultados perigosos viram cura. Não produz efeito em encontros protegidos.')},
 }
 
 # Itens que nunca podem entrar em catalogos itinerantes
@@ -692,12 +759,18 @@ def patch_brasao(files, report, flag):
     if flag != "flag23" and flag in used:
         raise SystemExit(f"brasao: {flag} ja e usado por outra faccao")
     lines[hits[0]] = SOLLIGA_OLD.rsplit("\t", 1)[0] + "\t" + flag
+    hl = tf.find(LAMIS_OLD)
+    if len(hl) != 1 or len(tf.find(RHONEIS_LINE)) != 1:
+        raise SystemExit("brasao: linhas de Lamis/Rhoneis nao conferem com a REV10E2")
+    if LAMIS_FLAG in used:
+        raise SystemExit(f"brasao: {LAMIS_FLAG} ja e usado por outra faccao")
+    lines[hl[0]] = LAMIS_OLD.rsplit("\t", 1)[0] + "\t" + LAMIS_FLAG
     files[rel] = tf.encode()
     wt = [l for l in lines if l.startswith("town_whitetower\t")]
     report["modulos"]["brasao"] = dict(arquivo=D + rel, linha=hits[0] + 1, antes="flag23", depois=flag,
                                        whitetower=wt[0].split("\t")[3] if wt else None,
                                        flags_livres_na_base=list(FLAGS_LIVRES),
-                                       outra_duplicidade_nao_alterada="town_rhoneis e town_lamis usam flag24 (flag25 livre)")
+                                       lamis=dict(linha=hl[0] + 1, antes="flag24", depois=LAMIS_FLAG), rhoneis="flag24 (preservado)")
 
 def patch_comercio(files, report):
     mod = report["modulos"].setdefault("comercio", dict(tabelas={}))
@@ -769,6 +842,39 @@ def patch_nomes(files, report):
     if faltam:
         raise SystemExit("nomes: chaves nao encontradas: " + ", ".join(sorted(faltam)))
     report["modulos"]["nomes"] = dict(chaves=len(achadas), linhas_alteradas=len(feitos), por_arquivo=por_arquivo, itens=feitos)
+
+def patch_outlaw(files, report):
+    tf = TextFile(files[OUTLAW_TABLE])
+    sp, conv, cat, md = OUTLAW_ORIG
+    hits = [k for k, l in enumerate(tf.lines) if l.split("\t")[:1] == [sp] and len(l.split("\t")) > 7
+            and l.split("\t")[5] == conv and l.split("\t")[6] == cat and l.split("\t")[7] == md]
+    if len(hits) != 1:
+        raise SystemExit("comercio: linha do fora da lei noturno nao confere com a REV10E2")
+    c = tf.lines[hits[0]].split("\t")
+    c[6] = ",".join(t for t in cat.split(",") if t != OUTLAW_REMOVE)
+    tf.lines[hits[0]] = "\t".join(c)
+    files[OUTLAW_TABLE] = tf.encode()
+    report["modulos"]["comercio"]["fora_da_lei_noturno"] = dict(arquivo=D + OUTLAW_TABLE, linha=hits[0] + 1, removido=OUTLAW_REMOVE)
+
+def patch_itens(files, report):
+    rel = "rules/items_text.txt"
+    tf = TextFile(files[rel])
+    head = tf.lines[0].split("\t")
+    col = {"nome": head.index("name_PT"), "descricao": head.index("desc_PT")}
+    feitos, pend = [], dict(ITENS_PT)
+    for k, line in enumerate(tf.lines):
+        c = line.split("\t")
+        if c and c[0].isdigit() and int(c[0]) in pend:
+            for campo, (antes, depois) in pend.pop(int(c[0])).items():
+                if c[col[campo]] != antes:
+                    raise SystemExit(f"itens: {c[0]} {campo} nao confere com a REV10E2")
+                c[col[campo]] = depois
+                feitos.append(dict(id=int(c[0]), campo=campo, antes=antes, depois=depois))
+            tf.lines[k] = "\t".join(c)
+    if pend:
+        raise SystemExit("itens: IDs nao encontrados: " + ", ".join(map(str, pend)))
+    files[rel] = tf.encode()
+    report["modulos"]["itens"] = dict(arquivo=D + rel, itens=len(ITENS_PT), alteracoes=len(feitos), lista=feitos)
 
 def audit_untranslated(files):
     """Chaves de names*.txt ainda sem PT apos os patches (nomes proprios, em geral)."""
@@ -1039,9 +1145,10 @@ def sign_compatible(signer, a, unsigned, out_dir, report):
     if not base_d and not a.chave_teste:
         recusar("nao foi possivel ler o certificado da REV10E2; compatibilidade nao pode ser validada")
     log("  assinando localmente (o apksigner pedira a senha)...")
-    r = subprocess.run(signer + ["sign", "--ks", str(a.keystore), "--ks-key-alias", a.alias,
-                                 "--v1-signing-enabled", "true", "--v2-signing-enabled", "true",
-                                 "--out", str(tmp), str(unsigned)])
+    cred = (["--key", str(a.chave_pk8), "--cert", str(a.certificado)] if a.chave_pk8
+            else ["--ks", str(a.keystore), "--ks-key-alias", a.alias])
+    r = subprocess.run(signer + ["sign"] + cred + ["--v1-signing-enabled", "true", "--v2-signing-enabled", "true",
+                                                   "--out", str(tmp), str(unsigned)])
     if r.returncode or not tmp.exists():
         recusar("o apksigner falhou ao assinar")
     new_d, _, verificado = cert_digests(signer, tmp)
@@ -1069,10 +1176,12 @@ def main():
     ap = argparse.ArgumentParser(description="Gera Reforged " + REV + " a partir da REV10E2")
     ap.add_argument("apk", type=Path, help="APK REV10E2 original")
     ap.add_argument("--saida", type=Path, default=None, help="pasta de saida (padrao: REFORGED_REV10_4 ao lado do APK)")
-    ap.add_argument("--pular", nargs="*", default=[], choices=["cao_verde", "brasao", "comercio", "nomes"])
+    ap.add_argument("--pular", nargs="*", default=[], choices=["cao_verde", "brasao", "comercio", "nomes", "itens"])
     ap.add_argument("--brasao-solliga", default=SOLLIGA_FLAG_DEFAULT, choices=list(FLAGS_LIVRES) + ["flag23"])
     ap.add_argument("--keystore", type=Path, help="keystore local do mantenedor (opcional)")
     ap.add_argument("--alias", help="alias da chave na keystore")
+    ap.add_argument("--chave-pk8", type=Path, help="alternativa a keystore: chave privada .pk8 (formato apksigner --key)")
+    ap.add_argument("--certificado", type=Path, help="certificado .x509.pem/.der correspondente a --chave-pk8")
     ap.add_argument("--chave-teste", action="store_true",
                     help="homologacao com chave diferente da REV10E2 (nao instala por cima; desinstalar apaga saves)")
     ap.add_argument("--verificar", action="store_true", help="apenas valida base e catalogos, sem gerar APK")
@@ -1101,7 +1210,7 @@ def main():
         raise SystemExit(f"Validacao economica falhou ({len(errors)} erros). Nada foi gerado.")
     log("  validacao de catalogos: OK")
 
-    targets = ["ui/strings/names.txt", "ui/strings/names2.txt", "world/factions.txt"] + list(TABLES)
+    targets = ["ui/strings/names.txt", "ui/strings/names2.txt", "world/factions.txt", "rules/items_text.txt", OUTLAW_TABLE] + list(TABLES)
     files = {rel: base.read(rel) for rel in targets}
     orig = dict(files)
     files["_names_tags"] = "\n".join(l.split("\t")[0].lower() for l in TextFile(files["ui/strings/names.txt"]).lines).encode()
@@ -1112,13 +1221,18 @@ def main():
         patch_brasao(files, report, a.brasao_solliga); log(f"  modulo brasao: Solliga -> {a.brasao_solliga}")
     if "comercio" not in a.pular:
         patch_comercio(files, report); log("  modulo comercio: aplicado")
+    if "comercio" not in a.pular:
+        patch_outlaw(files, report); log("  modulo comercio: Pele de Urso fora do fora da lei noturno")
+    if "itens" not in a.pular:
+        patch_itens(files, report); log(f"  modulo itens: {report['modulos']['itens']['alteracoes']} correcoes em {report['modulos']['itens']['itens']} produtos")
     if "nomes" not in a.pular:
         patch_nomes(files, report); log(f"  modulo nomes: {report['modulos']['nomes']['chaves']} chaves, {report['modulos']['nomes']['linhas_alteradas']} linhas")
     files.pop("_names_tags")
 
     # inventario antes/depois
-    before_rows = {rel: TextFile(orig[rel]).rows() for rel in TABLES}
-    after_rows = {rel: TextFile(files[rel]).rows() for rel in TABLES}
+    inv_tables = list(TABLES) + [OUTLAW_TABLE]
+    before_rows = {rel: TextFile(orig[rel]).rows() for rel in inv_tables}
+    after_rows = {rel: TextFile(files[rel]).rows() for rel in inv_tables}
     inv = dict(antes=catalog_report(before_rows, items), depois=catalog_report(after_rows, items),
                frequencia_antes=frequency(before_rows), frequencia_depois=frequency(after_rows))
 
@@ -1136,8 +1250,13 @@ def main():
     out_dir.mkdir(parents=True, exist_ok=True)
     (out_dir / "inventario_comercial_REV10_4.json").write_text(json.dumps(inv, ensure_ascii=False, indent=1), encoding="utf-8")
     (out_dir / "inventario_comercial_REV10_4.md").write_text(inventory_md(inv), encoding="utf-8")
-    if a.chave_teste and not a.keystore:
-        raise SystemExit("--chave-teste exige --keystore")
+    if a.chave_teste and not (a.keystore or a.chave_pk8):
+        raise SystemExit("--chave-teste exige --keystore ou --chave-pk8")
+    if a.keystore and a.chave_pk8:
+        raise SystemExit("Use --keystore ou --chave-pk8, nao os dois")
+    for f in (a.keystore, a.chave_pk8, a.certificado):
+        if f and not f.exists():
+            raise SystemExit(f"Arquivo nao encontrado: {f}")
     if a.verificar:
         (out_dir / "relatorio_REV10_4.json").write_text(json.dumps(report, ensure_ascii=False, indent=1), encoding="utf-8")
         log(f"Verificacao concluida. Relatorios em {out_dir}")
@@ -1150,11 +1269,13 @@ def main():
     log(f"  {unsigned.name}: {n} entradas, sha256 {report['apk_nao_assinado']['sha256']}")
 
     signer = find_apksigner()
-    if a.keystore:
+    if a.keystore or a.chave_pk8:
         if not signer:
             raise SystemExit("apksigner nao encontrado. Termux: pkg install apksigner. APK nao assinado mantido.")
-        if not a.alias:
+        if a.keystore and not a.alias:
             raise SystemExit("Informe --alias")
+        if a.chave_pk8 and not a.certificado:
+            raise SystemExit("--chave-pk8 exige --certificado")
         sign_compatible(signer, a, unsigned, out_dir, report)
     else:
         log("  sem --keystore: APK alinhado e NAO assinado. Assine com sua chave antes de instalar.")

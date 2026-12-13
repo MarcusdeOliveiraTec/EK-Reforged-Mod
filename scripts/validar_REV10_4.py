@@ -16,7 +16,8 @@ import argparse, collections, hashlib, json, re, struct, sys, zipfile
 D = "assets/data/"
 EXPECTED = {D + p for p in ("ui/strings/names.txt", "ui/strings/names2.txt", "world/factions.txt",
                             "world/spawntables/roads_varsilia.txt", "world/spawntables/roads_sorrowland.txt",
-                            "world/spawntables/lannegar.txt")}
+                            "world/spawntables/lannegar.txt", "world/spawntables/night_varsilia.txt",
+                            "rules/items_text.txt")}
 SIG = re.compile(r"^META-INF/([^/]+\.(SF|RSA|DSA|EC)|MANIFEST\.MF)$", re.I)
 
 results = []
@@ -128,6 +129,9 @@ def main():
                         noicon.append(i)
                 cnt = len(e["shop"].split(","))
         check(f"{t}: IDs de loja existem em items.txt", not missing, str(missing[:10]))
+        sem_garantido = [f"{e['name'] or e['spawn']}[{e['min']}-{e['max']}]" for e in ents if e["shop"]
+                         and not any("#" not in tok for tok in e["shop"].split(","))]
+        check(f"{t}: toda loja tem ao menos um item garantido (sem loja vazia)", not sem_garantido, ",".join(sem_garantido))
         check(f"{t}: icones de loja existem nos atlas", not noicon, str(noicon[:10]))
         overlap = []
         for k, bands in groups.items():
@@ -149,6 +153,9 @@ def main():
     packs = zn.read(D + "graphics/flags.pack").decode()
     check("Solliga usa brasao proprio", flags.get("town_solliga") not in (None, "flag23"), flags.get("town_solliga", ""))
     check("Whitetower preservado em flag23", flags.get("town_whitetower") == "flag23")
+    check("Lamis usa flag25", flags.get("town_lamis") == "flag25", flags.get("town_lamis", ""))
+    check("Rhoneis preservado em flag24", flags.get("town_rhoneis") == "flag24")
+    check("flag25 existe em flags.pack", "\nflag25\n" in packs)
     check("brasao de Solliga existe em flags.pack", ("\n" + flags.get("town_solliga", "?") + "\n") in packs)
     dup = [f for f, c in collections.Counter(flags.values()).items() if c > 1]
     check("brasoes duplicados restantes (informativo)", True, ",".join(dup) or "nenhum")
@@ -183,6 +190,45 @@ def main():
                 used_names.add(c[1].lower())
     check("nomes de comerciantes resolvem em names*.txt", all(tags[n] >= 1 for n in used_names),
           ",".join(n for n in used_names if not tags[n]))
+    # fora da lei noturno
+    nl = engine_lines(text(zn, D + "world/spawntables/night_varsilia.txt"))
+    nb_ = engine_lines(text(zb, D + "world/spawntables/night_varsilia.txt"))
+    ok_parse = True
+    try:
+        ents = [spawn_entry(l) for l in nl[1:]]
+    except Exception:
+        ok_parse = False
+    check("night_varsilia: todas as linhas passam pelo parser do motor", ok_parse)
+    rick = [l for l in nl if l.startswith("bandit_rick\t") and "\tnight_outlaw2\t" in l]
+    toks = rick[0].split("\t")[6].split(",") if rick else []
+    check("Fora da lei noturno sem Pele de Urso (1014)", rick and all(t.split("#")[0] != "1014" for t in toks))
+    check("night_varsilia: demais linhas e itens preservados",
+          len(nl) == len(nb_) and sum(a != b for a, b in zip(nl, nb_)) == 1 and len(toks) == 19)
+    # textos de itens
+    ib = text(zb, D + "rules/items_text.txt").split("\n")
+    inn = text(zn, D + "rules/items_text.txt").split("\n")
+    hd = ib[0].split("\t")
+    pt_cols = {hd.index("name_PT"), hd.index("desc_PT")}
+    struct_ok = len(ib) == len(inn) and all(
+        a.count("\t") == b.count("\t") and all(x == y for k, (x, y) in enumerate(zip(a.split("\t"), b.split("\t"))) if k not in pt_cols)
+        for a, b in zip(ib, inn))
+    check("items_text.txt: IDs e idiomas exceto PT preservados", struct_ok)
+    bad_words = ("Invisbilidade", "Sumonar", "Undead", "Condece", "Anél", "Faíscante", "parece de aço", "randômicamente")
+    vend = set()
+    for t in ("roads_varsilia", "roads_sorrowland", "lannegar", "night_varsilia"):
+        for l in engine_lines(text(zn, D + f"world/spawntables/{t}.txt"))[1:]:
+            c = l.split("\t")
+            if len(c) > 6 and c[6].strip():
+                vend |= {int(x.split("#")[0]) for x in c[6].split(",")}
+    restos = []
+    for l in inn[1:]:
+        c = l.replace("\r", "").split("\t")
+        if c and c[0].isdigit() and int(c[0]) in vend:
+            txt = c[hd.index("name_PT")] + " " + c[hd.index("desc_PT")]
+            restos += [f"{c[0]}:{w}" for w in bad_words if w in txt]
+            if not c[hd.index("name_PT")].strip():
+                restos.append(f"{c[0]}:sem nome PT")
+    check("produtos vendidos sem erros conhecidos de grafia/traducao no PT", not restos, ",".join(restos[:10]))
     h = hashlib.sha256(open(a.novo, "rb").read()).hexdigest()
     print("SHA-256 APK testado:", h)
     if a.json:
